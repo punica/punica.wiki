@@ -238,7 +238,7 @@ int foobarate(foobar_t *foobar, const char *test)
         return -1;
     }
 
-    if (foobar_test_and_compare != 0)
+    if (foobar_test_and_compare() != 0)
     {
         clean_up_foo_and_dependant_buffers(foo, f, oo);
         return -1;
