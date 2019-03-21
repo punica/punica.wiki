@@ -1,0 +1,141 @@
+When a function allocates dynamic resources, locks a mutex or alters external context in any other way, single exit path design patterns should be used.
+
+The following function is an example of an ANTI-PATTERN.
+
+```C
+// This functions creates and sets foo if test pass
+int foobarate(foobar_t *foobar, const char *test) {
+    void *f, *oo, *foo; // long lived objects
+    char *result;  // dynamic size temporary (function scope) variable
+    
+    f = malloc(1);
+    if (f == NULL)
+    {
+        return -1;
+    }
+    memcpy(f, "f", 1);
+
+    oo = malloc(2);
+    if (oo == NULL)
+    {
+        free(f);
+        return -1;
+    }
+    memcpy(oo, "oo", 2);
+    
+    foo = foo_new(f, oo);
+    if (foo == NULL)
+    {
+        free(oo);
+        free(f);
+        return -1;
+    }
+    
+    result = malloc(strlen(test));
+    if (result == NULL)
+    {
+        free(foo);
+        free(oo);
+        free(f);
+        return -1;
+    }
+    
+    foobar_self_test(foobar, foo, result);
+    
+    if (strcmp(test, result) != 0)
+    {
+        free(result);
+        free(foo);
+        free(oo);
+        free(f);
+        return -1;
+    }
+    
+    foobar_set_foo(foobar, foo);
+    
+    free(result);
+    
+    return 0;
+}
+```
+
+Reasons to avoid this design:
+* Forces programmer to keep track of every allocated resources in every part of the function
+* Clutters function logic with cleanup code
+* Adding or removing a resource require changes in multiple places (function exit points)
+* Becomes very complicated if processing logic is non-linear (conditional resource allocation)
+
+One possible way to implement example function in single exit path:
+
+```C
+// This functions creates and sets foo if test pass
+int foobarate(foobar_t *foobar, const char *test) {
+    void *f = NULL, *oo = NULL, *foo = NULL; // long lived objects
+    char *result = NULL;  // dynamic size temporary (function scope) variable
+    int ret = -1;
+    
+    f = malloc(1);
+    if (f == NULL)
+    {
+        goto exit;
+    }
+    memcpy(f, "f", 1);
+
+    oo = malloc(2);
+    if (oo == NULL)
+    {
+        goto exit;
+    }
+    memcpy(oo, "oo", 2);
+    
+    foo = foo_new(f, oo);
+    if (foo == NULL)
+    {
+        goto exit;
+    }
+    
+    result = malloc(strlen(test));
+    if (result == NULL)
+    {
+        goto exit;
+    }
+    
+    foobar_self_test(foobar, foo, result);
+    
+    if (strcmp(test, result) != 0)
+    {
+        goto exit;
+    }
+    
+    foobar_set_foo(foobar, foo);
+    
+    ret = 0;
+    
+exit:
+    if (result != NULL)
+    {
+        free(result);
+    }
+    
+    if (ret != 0)
+    {
+        if (foo != NULL)
+        {
+            free(foo);
+        }
+        if (oo != NULL)
+        {
+            free(oo);
+        }
+        if (f != NULL)
+        {
+            free(f);
+        }
+    }
+    
+    return ret;
+}
+```
+
+This design of splitting the function into logic and cleanup section avoids all of the mentioned problems. However it should be noted, that introduction of additional sections/labels or any "business" logic into/past the cleanup section will inevitably lead to spaghetti code.
+Use of repeating patterns of `if (x == NULL) goto exit;` and `if (x != NULL) free(x);` may be seen as a downside and if that's the case, simple definitions like `VERIFY_OR_EXIT(x != NULL)` could be adopted.
