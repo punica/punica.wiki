@@ -259,12 +259,12 @@ typedef struct foobar_t {
 //dummy
 static void *  foo_new(void* f,void *oo)
 {
-	foo_t * foo = malloc(sizeof(foo_t));
-	if(foo){
-		foo->f=f;
-		foo->oo=oo;
-	}
-	return foo;
+    foo_t * foo = malloc(sizeof(foo_t));
+    if(foo){
+	foo->f=f;
+	foo->oo=oo;
+    }
+    return foo;
 }
 
 
