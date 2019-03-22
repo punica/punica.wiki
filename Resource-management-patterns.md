@@ -243,69 +243,60 @@ This example might be used to avoid duplicate code and long functions which may 
 ```C
 //dummy
 typedef struct foo_t {
-	void *f;
-	void *oo;
+    void *f;
+    void *oo;
 
 } foo_t;
 
-
 //dummy
 typedef struct foobar_t {
-	foo_t *foo;
-	void *data;
+    foo_t *foo;
+    void *data;
 
 } foobar_t;
 
 //dummy
-static void *  foo_new(void* f,void *oo)
-{
+static void * foo_new(void* f, void *oo) {
     foo_t * foo = malloc(sizeof(foo_t));
-    if(foo){
-	foo->f=f;
-	foo->oo=oo;
+    if (foo) {
+        foo->f = f;
+        foo->oo = oo;
     }
     return foo;
 }
 
-
-
-static  void *  step_oo(void* f,void *oo)
-{
+static void * step_oo(void* f, void *oo) {
     memcpy(oo, "oo", 2);
 
     void * foo = foo_new(f, oo);
     return foo;
 }
 
-static void *  step_f(void *f)
-{
+static void * step_f(void *f) {
     memcpy(f, "f", 1);
 /////////////////////////////////
-    void * oo = malloc(2);//long lived objects
-    if (oo == NULL)
-    {
+    void * oo = malloc(2); //long lived objects
+    if (oo == NULL) {
         return NULL;
     }
-    void *foo = step_oo(f,oo);
-    if(foo == NULL){
+    void *foo = step_oo(f, oo);
+    if (foo == NULL) {
         free(oo);
     }
 ///////////////////////////////
     return foo;
 }
 
-static void * step_foo_new(void)
-{
+static void * step_foo_new(void) {
 ////////////////////////////
-    void * f = malloc(1);// long lived objects
-    if (f == NULL)
-    {
+    void * f = malloc(1); // long lived objects
+    if (f == NULL) {
         return NULL;
     }
 
     void *foo = step_f(f);
 
-    if( foo  == NULL){
+    if (foo == NULL) {
         free(f);
     }
 //////////////////////////////////
@@ -313,68 +304,61 @@ static void * step_foo_new(void)
 }
 
 //dummy
-static void foobar_set_foo(foobar_t * foobar,foo_t* foo)
-{
-	foobar->foo=foo;
+static void foobar_set_foo(foobar_t * foobar, foo_t* foo) {
+    foobar->foo = foo;
 }
 
-foobar_self_test(foobar_t * foobar, foo_t *foo , void * result){
-	if(foo){
-             strcpy( result,"!!!My TEST1!!!");
-	}
-	else
-	    *(char*)result='\0';
+foobar_self_test(foobar_t * foobar, foo_t *foo, void * result) {
+    if (foo) {
+        strcpy(result, "!!!My TEST1!!!");
+    } else
+        *(char*) result = '\0';
 }
 
-void* step_result(foobar_t * foobar, const char *test, void * result)
-{
+void* step_result(foobar_t * foobar, const char *test, void * result) {
     foo_t *foo = step_foo_new(); // long lived objects
-    if(foo != NULL){
-    	foobar_self_test(foobar, foo, result);
-        if (strcmp(test, result) != 0)
-        {
+    if (foo != NULL) {
+        foobar_self_test(foobar, foo, result);
+        if (strcmp(test, result) != 0) {
             free(foo->f);
             free(foo->oo);
             free(foo);
             return -1;
         }
-    	foobar_set_foo(foobar, foo);
-    	return 0;
+        foobar_set_foo(foobar, foo);
+        return 0;
     }
     return -1;
 
 }
-
 
 int foobarate(foobar_t *foobar, const char *test) {
 
     char *result;  // dynamic size temporary (function scope) variable
 //////////////////
     result = malloc(strlen(test));
-    if (result == NULL)
-    {
+    if (result == NULL) {
         return -1;
     }
-    int ret = step_result(foobar,test,result);
+    int ret = step_result(foobar, test, result);
     free(result);
 
 ///////////////////////////
     return ret;
 }
 
-
-
 int main(void) {
-	const char * test ="!!!My TEST1!!!";
+    const char * test = "!!!My TEST1!!!";
 
-	puts(test) ;
-	foobar_t foobar;
-	if( foobarate(&foobar,test) )
-		puts("FAIL");
-	else
-		puts("OK");
+    puts(test);
+    foobar_t foobar;
+    if (foobarate(&foobar, test))
+        puts("FAIL");
+    else
+        puts("OK");
 
-	return EXIT_SUCCESS;
+    return EXIT_SUCCESS;
 }
+
 ```
 
