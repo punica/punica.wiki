@@ -273,15 +273,15 @@ static  void *  step_oo(void* f,void *oo)
 {
     memcpy(oo, "oo", 2);
 
-	void * foo = foo_new(f, oo);
+    void * foo = foo_new(f, oo);
     return foo;
 }
 
 static void *  step_f(void *f)
 {
-	memcpy(f, "f", 1);
+    memcpy(f, "f", 1);
 /////////////////////////////////
-	void * oo = malloc(2);//long lived objects
+    void * oo = malloc(2);//long lived objects
     if (oo == NULL)
     {
         return NULL;
@@ -297,7 +297,7 @@ static void *  step_f(void *f)
 static void * step_foo_new(void)
 {
 ////////////////////////////
-	void * f = malloc(1);// long lived objects
+    void * f = malloc(1);// long lived objects
     if (f == NULL)
     {
         return NULL;
@@ -320,15 +320,15 @@ static void foobar_set_foo(foobar_t * foobar,foo_t* foo)
 
 foobar_self_test(foobar_t * foobar, foo_t *foo , void * result){
 	if(foo){
-		strcpy( result,"!!!My TEST1!!!");
+             strcpy( result,"!!!My TEST1!!!");
 	}
 	else
-		*(char*)result='\0';
+	    *(char*)result='\0';
 }
 
 void* step_result(foobar_t * foobar, const char *test, void * result)
 {
-	foo_t *foo = step_foo_new(); // long lived objects
+    foo_t *foo = step_foo_new(); // long lived objects
     if(foo != NULL){
     	foobar_self_test(foobar, foo, result);
         if (strcmp(test, result) != 0)
@@ -367,14 +367,12 @@ int foobarate(foobar_t *foobar, const char *test) {
 int main(void) {
 	const char * test ="!!!My TEST1!!!";
 
-
 	puts(test) ;
 	foobar_t foobar;
 	if( foobarate(&foobar,test) )
 		puts("FAIL");
 	else
 		puts("OK");
-
 
 	return EXIT_SUCCESS;
 }
