@@ -238,7 +238,11 @@ Although this seems like a longer solution, there are many empty lines to increa
 This example might be used to avoid duplicate code and long functions which may appear when using _single exit path with `goto`_.
 
 
-## try finnaly
+## try finally
+You need to change your mind.
+1. Any new success allocated resource must be used in function (try)
+2. After function return, you must decide free resource or not if it used as long life object (finally). 
+
 
 ```C
 //dummy
