@@ -151,36 +151,33 @@ Use of repeating patterns of `if (x == NULL) goto exit;` and `if (x != NULL) fre
 ```C
 static void *duplicate_buffer_in_a_weird_way(void *original_buffer, const size_t buffer_size) {
     void *new_buffer = malloc(buffer_size);
-
-    if (new_buffer == NULL)
+    if (new_buffer != NULL)
     {
-        return NULL;
+        memcpy(new_buffer, original_buffer, buffer_size);
     }
-
-    memcpy(new_buffer, original_buffer, buffer_size);
 
     return new_buffer;
 }
 
-static int allocate_and_fill_f_and_oo(void **f, void **oo)
+static int allocate_and_fill_f_oo(void **f, void **oo)
 {
-    f = duplicate_buffer_in_a_weird_way("f", 1);
-    if (f == NULL)
+    *f = duplicate_buffer_in_a_weird_way("f", 1);
+    if (*f == NULL)
     {
         return -1;
     }
 
-    oo = duplicate_buffer_in_a_weird_way("oo", 2);
-    if (oo == NULL)
+    *oo = duplicate_buffer_in_a_weird_way("oo", 2);
+    if (*oo == NULL)
     {
-        free(f);
+        free(*f);
         return -1;
     }
 
     return 0;
 }
 
-static void clean_up_f_and_oo(void *f, void *oo)
+static void clean_up_f_oo(void *f, void *oo)
 {
     free(f);
     free(oo);
@@ -190,18 +187,6 @@ static void clean_up_foo_and_dependant_buffers(void *foo, void *f, void *oo)
 {
     free(foo);
     clean_up_f_and_oo(f, oo);
-}
-
-/* NOTE: following function use is hypothetical!
-    I left code as simmilar to original as possible....*/
-static int compare_test_and_result(const char *test, char *result)
-{
-    if (strcmp(test, result) != 0)
-    {
-        return -1
-    }
-
-    return 0;
 }
 
 static int foobar_test_and_compare(foobar, foo, test)
@@ -215,18 +200,17 @@ static int foobar_test_and_compare(foobar, foo, test)
 
     foobar_self_test(foobar, foo, result);
 
-    status = compare_test_and_result(test, result);
+    status = strcmp(test, result);
 
     free(result);
     return status;
 }
 
 // This functions creates and sets foo if test pass
-int foobarate(foobar_t *foobar, const char *test)
-{
+int foobarate(foobar_t *foobar, const char *test) {
     void *f = NULL, *oo = NULL, *foo = NULL; // long lived objects
 
-    if (allocate_and_fill_f_and_oo(&f, &oo) != 0)
+    if (allocate_and_fill_f_oo(&f, &oo) != 0)
     {
         return -1;
     }
@@ -238,7 +222,7 @@ int foobarate(foobar_t *foobar, const char *test)
         return -1;
     }
 
-    if (foobar_test_and_compare() != 0)
+    if (foobar_test_and_compare == 0)
     {
         clean_up_foo_and_dependant_buffers(foo, f, oo);
         return -1;
