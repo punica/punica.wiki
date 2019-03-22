@@ -333,9 +333,9 @@ void* step_result(foobar_t * foobar, const char *test, void * result)
     	foobar_self_test(foobar, foo, result);
         if (strcmp(test, result) != 0)
         {
-        	free(foo->f);
-        	free(foo->oo);
-        	free(foo);
+            free(foo->f);
+            free(foo->oo);
+            free(foo);
             return -1;
         }
     	foobar_set_foo(foobar, foo);
